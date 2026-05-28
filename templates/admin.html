@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}ThermoFlow - Administration{% endblock %}
+
+{% block content %}
+<div class="dashboard-header animate-fade-in">
+    <div>
+        <h1 class="gradient-text">Panneau d'Administration</h1>
+        <p class="subtitle">Informations sur l’utilisation de l’application, temps de connexion et changements de mot de passe.</p>
+        <p style="margin-top:0.5rem; color:var(--text-muted);">Cette page donne uniquement une vue d’ensemble des utilisateurs et de leur activité administrative. Elle ne sert pas à exécuter ou afficher des simulations.</p>
+    </div>
+</div>
+
+<div class="card glass animate-fade-in delay-1" style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.2);">
+                <th style="padding: 1rem;">Email</th>
+                <th style="padding: 1rem;">Profil</th>
+                <th style="padding: 1rem;">Rôle</th>
+                <th style="padding: 1rem;">Temps Total</th>
+                <th style="padding: 1rem;">Dernière Connexion</th>
+                <th style="padding: 1rem;">Dernier Changement Mdp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in user_stats %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+                <td style="padding: 1rem;">{{ user.email }}</td>
+                <td style="padding: 1rem; text-transform: capitalize;">{{ user.profile_type }}</td>
+                <td style="padding: 1rem;">
+                    {% if user.is_admin %}
+                        <span style="color: var(--accent); font-weight: bold;">👑 Admin</span>
+                    {% else %}
+                        <span style="color: var(--text-muted);">Utilisateur</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 1rem;">{{ user.time_spent }}</td>
+                <td style="padding: 1rem;">{{ user.last_login }}</td>
+                <td style="padding: 1rem;">{{ user.password_changed }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="padding: 1rem; text-align: center;">Aucun utilisateur trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

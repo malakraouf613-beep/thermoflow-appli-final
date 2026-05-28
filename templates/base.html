@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ThermoFlow - Plateforme de simulation de transferts thermiques pour étudiants, professeurs et professionnels.">
+    <title>{% block title %}ThermoFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ThermoFlow" onerror="this.style.display='none'">
+                ThermoFlow
+            </a>
+            
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link" data-i18n="nav_home">Accueil</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link" data-i18n="nav_dashboard">Tableau de bord</a>
+                    <a href="{{ url_for('conduction') }}" class="nav-link" data-i18n="nav_conduction">Conduction</a>
+                    <a href="{{ url_for('convection') }}" class="nav-link" data-i18n="nav_convection">Convection</a>
+                    <a href="{{ url_for('radiation') }}" class="nav-link" data-i18n="nav_radiation">Rayonnement</a>
+                {% endif %}
+            </div>
+            
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☀️</button>
+                <button class="lang-toggle" id="langToggle">EN</button>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                        <a href="{{ url_for('admin_panel') }}" class="btn btn-accent" style="font-size:0.85rem;">Observatoire</a>
+                    {% endif %}
+                    <a href="{{ url_for('profile') }}" class="btn btn-outline" data-i18n="nav_profile" style="font-size:0.85rem;">Profil</a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline" data-i18n="nav_logout" style="font-size:0.85rem;">Déconnexion</a>
+                {% else %}
+                    <a href="{{ url_for('auth') }}" class="btn btn-primary" data-i18n="nav_login">Connexion</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p data-i18n="footer_text">&copy; 2026 ThermoFlow — Simulation de Transferts Thermiques</p>
+            <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.8rem;" data-i18n="footer_creators">Créé par : ELABASSIE ELIDRISSI HIBA, RAOUF MALAK, EL AIDI KHADIJA</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}ThermoFlow - Conduction{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="sim-header">
+        <h1 style="color:var(--red);">🔥 <span data-i18n="cond_module_title">Module de Conduction</span></h1>
+        <p style="color:var(--text-muted);" data-i18n="cond_module_desc">Calculez le flux thermique traversant un matériau solide.</p>
+        <div class="formula-box"><strong>Φ = λ · S · (T₁ - T₂) / e</strong></div>
+    </div>
+
+    <div class="sim-layout">
+        <div class="card glass">
+            <h3 style="margin-bottom:1.5rem; color:var(--text);" data-i18n="cond_params">Paramètres</h3>
+            <form id="conduction-form">
+                <div class="form-group">
+                    <label class="form-label" for="material" data-i18n="cond_material_label">Matériau</label>
+                    <select id="material" class="form-control" required>
+                        <optgroup data-i18n="mat_group_metals" label="Métaux">
+                            <option value="cuivre">Cuivre (λ = 390 W/m·K)</option>
+                            <option value="aluminium">Aluminium (λ = 237 W/m·K)</option>
+                            <option value="or">Or (λ = 317 W/m·K)</option>
+                            <option value="argent">Argent (λ = 429 W/m·K)</option>
+                            <option value="fer">Fer (λ = 80 W/m·K)</option>
+                            <option value="acier">Acier inoxydable (λ = 15 W/m·K)</option>
+                            <option value="bronze">Bronze (λ = 110 W/m·K)</option>
+                            <option value="laiton">Laiton (λ = 109 W/m·K)</option>
+                            <option value="zinc">Zinc (λ = 116 W/m·K)</option>
+                            <option value="plomb">Plomb (λ = 35 W/m·K)</option>
+                            <option value="tungstene">Tungstène (λ = 173 W/m·K)</option>
+                            <option value="titane">Titane (λ = 22 W/m·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="mat_group_construction" label="Matériaux de construction">
+                            <option value="beton">Béton (λ = 1.7 W/m·K)</option>
+                            <option value="brique">Brique (λ = 0.72 W/m·K)</option>
+                            <option value="platre">Plâtre (λ = 0.48 W/m·K)</option>
+                            <option value="marbre">Marbre (λ = 2.8 W/m·K)</option>
+                            <option value="granit">Granit (λ = 2.9 W/m·K)</option>
+                            <option value="terre_cuite">Terre cuite (λ = 1.15 W/m·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="mat_group_isolants" label="Isolants">
+                            <option value="laine_verre">Laine de verre (λ = 0.04 W/m·K)</option>
+                            <option value="polystyrene">Polystyrène expansé (λ = 0.036 W/m·K)</option>
+                            <option value="polyurethane">Polyuréthane (λ = 0.025 W/m·K)</option>
+                            <option value="liege">Liège (λ = 0.045 W/m·K)</option>
+                            <option value="laine_roche">Laine de roche (λ = 0.038 W/m·K)</option>
+                            <option value="fibre_bois">Fibre de bois (λ = 0.042 W/m·K)</option>
+                            <option value="aerogel">Aérogel (λ = 0.015 W/m·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="mat_group_bois" label="Bois & Organiques">
+                            <option value="bois_chene">Chêne (λ = 0.17 W/m·K)</option>
+                            <option value="bois_pin">Pin (λ = 0.15 W/m·K)</option>
+                            <option value="bois_sapin">Sapin (λ = 0.12 W/m·K)</option>
+                            <option value="contreplaque">Contreplaqué (λ = 0.13 W/m·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="mat_group_verre" label="Verres & Céramiques">
+                            <option value="verre">Verre (λ = 1.0 W/m·K)</option>
+                            <option value="verre_borosilicate">Pyrex/Borosilicate (λ = 1.14 W/m·K)</option>
+                            <option value="ceramique">Céramique (λ = 1.5 W/m·K)</option>
+                            <option value="porcelaine">Porcelaine (λ = 1.03 W/m·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="mat_group_polymeres" label="Polymères">
+                            <option value="plastique">Plastique PVC (λ = 0.16 W/m·K)</option>
+                            <option value="nylon">Nylon (λ = 0.25 W/m·K)</option>
+                            <option value="teflon">Téflon PTFE (λ = 0.25 W/m·K)</option>
+                            <option value="caoutchouc">Caoutchouc (λ = 0.16 W/m·K)</option>
+                            <option value="silicone">Silicone (λ = 0.2 W/m·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="mat_group_autres" label="Autres">
+                            <option value="eau_glace">Glace (λ = 2.22 W/m·K)</option>
+                            <option value="neige">Neige tassée (λ = 0.5 W/m·K)</option>
+                            <option value="sol_sec">Sol sec (λ = 0.5 W/m·K)</option>
+                            <option value="diamant">Diamant (λ = 2300 W/m·K)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="t1" data-i18n="cond_t1_label">Temp. Chaude T₁ (°C)</label>
+                        <input type="number" id="t1" class="form-control" step="0.1" required value="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="t2" data-i18n="cond_t2_label">Temp. Froide T₂ (°C)</label>
+                        <input type="number" id="t2" class="form-control" step="0.1" required value="20">
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="e" data-i18n="cond_e_label">Épaisseur e (m)</label>
+                        <input type="number" id="e" class="form-control" step="0.001" required value="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="s" data-i18n="cond_s_label">Surface S (m²)</label>
+                        <input type="number" id="s" class="form-control" step="0.01" required value="1.0">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;" data-i18n="cond_calc_btn">⚡ Calculer</button>
+            </form>
+        </div>
+
+        <div class="card glass" id="results-area" style="display:none;">
+            <h3 style="margin-bottom:1.5rem; color:var(--text);" data-i18n="cond_results">Résultats</h3>
+            <div class="result-metric">
+                <span class="metric-label" data-i18n="cond_flux_label">Flux Thermique (Φ)</span>
+                <span class="metric-value" id="res-flux" style="color:var(--red);">0 W</span>
+            </div>
+            <div style="margin:1.5rem 0; border-radius:var(--radius-sm); overflow:hidden;">
+                <canvas id="conductionChart"></canvas>
+            </div>
+            <h4 style="margin-bottom:0.5rem; color:var(--text-muted); font-size:0.9rem;" data-i18n="cond_preview">Aperçu du transfert</h4>
+            <div class="viz-box" id="transfer-animation" style="height:100px; display:flex; align-items:center; justify-content:center;"></div>
+            <div id="conduction-interpretation"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/simulations.js') }}"></script>
+{% endblock %}

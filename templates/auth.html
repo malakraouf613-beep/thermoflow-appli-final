@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}ThermoFlow - Authentification{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-wrapper">
+        <!-- Login -->
+        <div class="card glass auth-card animate-fade-in">
+            <h2 data-i18n="login_title">Connexion</h2>
+            <p class="auth-subtitle">Accédez à votre espace de simulation</p>
+            <div id="login-alert" class="alert" style="display:none; margin-bottom:1rem;"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="login-email">Email</label>
+                    <input type="email" id="login-email" name="email" class="form-control" required placeholder="votre@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password" data-i18n="password_label">Mot de passe</label>
+                    <input type="password" id="login-password" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="login_btn">Se connecter</button>
+                <div style="margin-top:1rem; text-align:center;">
+                    <a href="{{ url_for('forgot_password') }}" style="font-size:0.85rem; color:var(--text-muted);" data-i18n="forgot_password">Mot de passe oublié ?</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Register -->
+        <div class="card glass auth-card animate-fade-in delay-1">
+            <h2 data-i18n="register_title">Inscription</h2>
+            <p class="auth-subtitle">Créez votre compte gratuitement</p>
+            <div id="register-alert" class="alert" style="display:none; margin-bottom:1rem;"></div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email</label>
+                    <input type="email" id="reg-email" name="email" class="form-control" required placeholder="votre@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-password" data-i18n="password_label">Mot de passe</label>
+                    <input type="password" id="reg-password" name="password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="profile_type" data-i18n="profile_type_label">Type de Profil</label>
+                    <select id="profile_type" name="profile_type" class="form-control" required>
+                        <option value="etudiant" data-i18n="profile_student">🎓 Étudiant</option>
+                        <option value="professeur" data-i18n="profile_teacher">👨‍🏫 Professeur</option>
+                        <option value="professionnel" data-i18n="profile_professional">🏭 Professionnel</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-accent" style="width:100%;" data-i18n="register_btn">Créer un compte</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

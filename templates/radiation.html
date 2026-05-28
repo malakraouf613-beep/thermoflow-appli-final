@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}ThermoFlow - Rayonnement{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="sim-header">
+        <h1 style="color:var(--accent);">☀️ <span data-i18n="rad_module_title">Module de Rayonnement</span></h1>
+        <p style="color:var(--text-muted);" data-i18n="rad_module_desc">Calculez la puissance rayonnée par un corps dans son environnement.</p>
+        <div class="formula-box"><strong>Φ = ε · σ · S · (T⁴ - Tenv⁴)</strong></div>
+    </div>
+
+    <div class="sim-layout">
+        <div class="card glass">
+            <h3 style="margin-bottom:1.5rem; color:var(--text);" data-i18n="rad_params">Paramètres</h3>
+            <form id="radiation-form">
+                <div class="form-group">
+                    <label class="form-label" for="epsilon" data-i18n="rad_surface_label">Type de Surface (Émissivité ε)</label>
+                    <select id="epsilon" class="form-control" required>
+                        <optgroup data-i18n="rad_group_noir" label="Corps noir / Références">
+                            <option value="1.0">Corps noir parfait (ε = 1.0)</option>
+                            <option value="0.95">Corps gris idéal (ε = 0.95)</option>
+                        </optgroup>
+                        <optgroup data-i18n="rad_group_peintures" label="Peintures & Revêtements">
+                            <option value="0.97">Peinture noire mate (ε = 0.97)</option>
+                            <option value="0.92">Peinture blanche (ε = 0.92)</option>
+                            <option value="0.90">Peinture mate couleur (ε = 0.90)</option>
+                            <option value="0.75">Laque / Vernis (ε = 0.75)</option>
+                            <option value="0.85">Émail (ε = 0.85)</option>
+                        </optgroup>
+                        <optgroup data-i18n="rad_group_metox" label="Métaux oxydés">
+                            <option value="0.79">Fer oxydé (ε = 0.79)</option>
+                            <option value="0.61">Acier oxydé (ε = 0.61)</option>
+                            <option value="0.78">Cuivre oxydé (ε = 0.78)</option>
+                            <option value="0.40">Aluminium oxydé (ε = 0.40)</option>
+                            <option value="0.70">Fonte oxydée (ε = 0.70)</option>
+                        </optgroup>
+                        <optgroup data-i18n="rad_group_metpol" label="Métaux polis">
+                            <option value="0.05">Aluminium poli (ε = 0.05)</option>
+                            <option value="0.03">Cuivre poli (ε = 0.03)</option>
+                            <option value="0.02">Argent poli (ε = 0.02)</option>
+                            <option value="0.04">Or poli (ε = 0.04)</option>
+                            <option value="0.07">Acier inox poli (ε = 0.07)</option>
+                            <option value="0.10">Chrome (ε = 0.10)</option>
+                            <option value="0.05">Nickel poli (ε = 0.05)</option>
+                        </optgroup>
+                        <optgroup data-i18n="rad_group_construction" label="Matériaux de construction">
+                            <option value="0.93">Béton (ε = 0.93)</option>
+                            <option value="0.93">Brique rouge (ε = 0.93)</option>
+                            <option value="0.90">Plâtre (ε = 0.90)</option>
+                            <option value="0.94">Marbre blanc (ε = 0.94)</option>
+                            <option value="0.90">Tuile (ε = 0.90)</option>
+                            <option value="0.92">Asphalte (ε = 0.92)</option>
+                        </optgroup>
+                        <optgroup data-i18n="rad_group_nat" label="Naturels & Organiques">
+                            <option value="0.90">Bois (ε = 0.90)</option>
+                            <option value="0.95">Papier (ε = 0.95)</option>
+                            <option value="0.98">Peau humaine (ε = 0.98)</option>
+                            <option value="0.96">Eau (ε = 0.96)</option>
+                            <option value="0.97">Glace / Neige (ε = 0.97)</option>
+                            <option value="0.92">Tissu (ε = 0.92)</option>
+                            <option value="0.92">Terre / Sol (ε = 0.92)</option>
+                        </optgroup>
+                        <optgroup data-i18n="rad_group_verre" label="Verres & Polymères">
+                            <option value="0.94">Verre (ε = 0.94)</option>
+                            <option value="0.94">Plastique PVC (ε = 0.94)</option>
+                            <option value="0.92">Caoutchouc noir (ε = 0.92)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="t" data-i18n="rad_t_label">Temp. du Corps T (°C)</label>
+                        <input type="number" id="t" class="form-control" step="0.1" required value="200">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="tenv" data-i18n="rad_tenv_label">Temp. Ambiante Tenv (°C)</label>
+                        <input type="number" id="tenv" class="form-control" step="0.1" required value="20">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="s" data-i18n="rad_s_label">Surface S (m²)</label>
+                    <input type="number" id="s" class="form-control" step="0.01" required value="1.0">
+                </div>
+                <button type="submit" class="btn btn-accent" style="width:100%; margin-top:0.5rem;" data-i18n="rad_calc_btn">⚡ Calculer</button>
+            </form>
+        </div>
+
+        <div class="card glass" id="results-area" style="display:none;">
+            <h3 style="margin-bottom:1.5rem; color:var(--text);" data-i18n="rad_results">Résultats</h3>
+            <div class="result-metric">
+                <span class="metric-label" data-i18n="rad_power_label">Puissance Rayonnée (P)</span>
+                <span class="metric-value" id="res-puissance" style="color:var(--accent);">0 W</span>
+            </div>
+            <h4 style="margin:1rem 0 0.5rem; color:var(--text-muted); font-size:0.9rem;" data-i18n="rad_ir_title">Caméra Infrarouge</h4>
+            <div class="viz-box" style="padding:2rem; display:flex; flex-direction:column; align-items:center; gap:0.75rem;">
+                <div id="ir-visualization" style="width:100px; height:100px; border-radius:50%; transition:all 0.5s ease; background:#3b82f6; box-shadow:0 0 30px #3b82f6;"></div>
+                <p style="font-size:0.8rem; color:var(--text-muted);" data-i18n="rad_ir_legend">Bleu = Froid · Rouge = Chaud · Blanc = Très chaud</p>
+            </div>
+            <div style="margin:1.5rem 0; border-radius:var(--radius-sm); overflow:hidden;">
+                <canvas id="radiationChart"></canvas>
+            </div>
+            <div id="radiation-interpretation"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/simulations.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}ThermoFlow - Convection{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="sim-header">
+        <h1 style="color:var(--secondary);">🌬️ <span data-i18n="conv_module_title">Module de Convection</span></h1>
+        <p style="color:var(--text-muted);" data-i18n="conv_module_desc">Calculez les échanges thermiques entre une surface et un fluide.</p>
+        <div class="formula-box"><strong>Φ = h · S · (Ts - Tf)</strong></div>
+    </div>
+
+    <div class="sim-layout">
+        <div class="card glass">
+            <h3 style="margin-bottom:1.5rem; color:var(--text);" data-i18n="conv_params">Paramètres</h3>
+            <form id="convection-form">
+                <div class="form-group">
+                    <label class="form-label" for="cas" data-i18n="conv_fluid_label">Type de fluide et écoulement</label>
+                    <select id="cas" class="form-control" required>
+                        <optgroup data-i18n="fluid_group_air_nat" label="Air - Convection naturelle">
+                            <option value="air_calme" selected>Air calme / repos (h ≈ 5 W/m²·K)</option>
+                            <option value="air_nat_vert">Air naturel - plaque verticale (h ≈ 8 W/m²·K)</option>
+                            <option value="air_nat_horiz">Air naturel - plaque horizontale (h ≈ 12 W/m²·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="fluid_group_air_force" label="Air - Convection forcée">
+                            <option value="air_ventile">Air ventilé léger (h ≈ 25 W/m²·K)</option>
+                            <option value="air_fort">Air ventilé fort (h ≈ 50 W/m²·K)</option>
+                            <option value="air_turbulent">Air turbulent haute vitesse (h ≈ 100 W/m²·K)</option>
+                            <option value="air_jet">Jet d'air dirigé (h ≈ 150 W/m²·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="fluid_group_eau" label="Eau">
+                            <option value="eau_calme">Eau calme (h ≈ 200 W/m²·K)</option>
+                            <option value="eau_lente">Eau en écoulement lent (h ≈ 500 W/m²·K)</option>
+                            <option value="eau">Eau en écoulement normal (h ≈ 1000 W/m²·K)</option>
+                            <option value="eau_rapide">Eau en écoulement rapide (h ≈ 3000 W/m²·K)</option>
+                            <option value="eau_ebullition">Eau en ébullition (h ≈ 5000 W/m²·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="fluid_group_huiles" label="Huiles">
+                            <option value="huile_calme">Huile minérale calme (h ≈ 50 W/m²·K)</option>
+                            <option value="huile_forcee">Huile minérale forcée (h ≈ 300 W/m²·K)</option>
+                            <option value="huile_thermique">Huile thermique (h ≈ 500 W/m²·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="fluid_group_gaz" label="Gaz industriels">
+                            <option value="vapeur_eau">Vapeur d'eau (h ≈ 5000 W/m²·K)</option>
+                            <option value="azote">Azote gazeux (h ≈ 30 W/m²·K)</option>
+                            <option value="helium">Hélium (h ≈ 50 W/m²·K)</option>
+                            <option value="co2">CO₂ (h ≈ 20 W/m²·K)</option>
+                        </optgroup>
+                        <optgroup data-i18n="fluid_group_speciaux" label="Fluides spéciaux">
+                            <option value="glycol">Éthylène glycol (h ≈ 350 W/m²·K)</option>
+                            <option value="mercure">Mercure (h ≈ 1200 W/m²·K)</option>
+                            <option value="sodium_liq">Sodium liquide (h ≈ 10000 W/m²·K)</option>
+                            <option value="refrigerant">Réfrigérant R134a (h ≈ 2000 W/m²·K)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="ts" data-i18n="conv_ts_label">Temp. Surface Ts (°C)</label>
+                        <input type="number" id="ts" class="form-control" step="0.1" required value="60">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="tf" data-i18n="conv_tf_label">Temp. Fluide Tf (°C)</label>
+                        <input type="number" id="tf" class="form-control" step="0.1" required value="20">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="s" data-i18n="conv_s_label">Surface d'échange S (m²)</label>
+                    <input type="number" id="s" class="form-control" step="0.01" required value="1.0">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem; background:linear-gradient(135deg, var(--secondary), var(--cyan));" data-i18n="conv_calc_btn">⚡ Calculer</button>
+            </form>
+        </div>
+
+        <div class="card glass" id="results-area" style="display:none;">
+            <h3 style="margin-bottom:1.5rem; color:var(--text);" data-i18n="conv_results">Résultats</h3>
+            <div class="result-metric">
+                <span class="metric-label" data-i18n="conv_flux_label">Flux Thermique (Φ)</span>
+                <span class="metric-value" id="res-flux" style="color:var(--secondary);">0 W</span>
+            </div>
+            <div class="result-metric">
+                <span class="metric-label" data-i18n="conv_behavior_label">Comportement</span>
+                <span class="metric-value" id="res-type" style="font-size:1.1rem;">-</span>
+            </div>
+            <h4 style="margin:1rem 0 0.5rem; color:var(--text-muted); font-size:0.9rem;" data-i18n="conv_fluid_anim">Flux de Fluide</h4>
+            <div class="viz-box" id="convection-animation" style="height:120px; position:relative; overflow:hidden;">
+                <div id="wall-label" style="position:absolute; left:0; top:0; bottom:0; width:18%; background:rgba(148,163,184,0.3); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.75rem; color:var(--text-muted);" data-i18n="conv_wall_label">MUR</div>
+                <div style="position:absolute; left:18%; right:0; top:0; bottom:0; display:flex; flex-direction:column; justify-content:space-around; padding-left:20px;">
+                    <div style="animation:slideRight 2s infinite linear; opacity:0;">〰️💨</div>
+                    <div style="animation:slideRight 1.5s 0.3s infinite linear; opacity:0;">〰️💨</div>
+                    <div style="animation:slideRight 2.5s 0.6s infinite linear; opacity:0;">〰️💨</div>
+                </div>
+            </div>
+            <style>
+                @keyframes slideRight {
+                    0% { transform:translateX(0); opacity:0; }
+                    20% { opacity:1; } 80% { opacity:1; }
+                    100% { transform:translateX(150px); opacity:0; }
+                }
+            </style>
+            <div style="margin:1.5rem 0; border-radius:var(--radius-sm); overflow:hidden;">
+                <canvas id="convectionChart"></canvas>
+            </div>
+            <div id="convection-interpretation"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/simulations.js') }}"></script>
+{% endblock %}

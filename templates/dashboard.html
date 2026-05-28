@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}ThermoFlow - Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    <!-- Sidebar -->
+    <aside class="glass sidebar animate-fade-in">
+        <div class="sidebar-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" onerror="this.style.display='none'">
+            <span>ThermoFlow</span>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}" class="active"><span class="nav-icon">📊</span> <span data-i18n="nav_dashboard">Dashboard</span></a></li>
+            <li><a href="{{ url_for('conduction') }}"><span class="nav-icon">🔥</span> <span data-i18n="nav_conduction">Conduction</span></a></li>
+            <li><a href="{{ url_for('convection') }}"><span class="nav-icon">🌬️</span> <span data-i18n="nav_convection">Convection</span></a></li>
+            <li><a href="{{ url_for('radiation') }}"><span class="nav-icon">☀️</span> <span data-i18n="nav_radiation">Rayonnement</span></a></li>
+            <li style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);"><a href="{{ url_for('profile') }}"><span class="nav-icon">👤</span> <span data-i18n="nav_profile">Profil</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dash-content animate-fade-in delay-1">
+        <div class="dash-header">
+            <h1><span data-i18n="welcome_prefix">Bienvenue,</span> <span style="color:var(--primary-light);">{{ current_user.first_name or current_user.email }}</span></h1>
+            <p><span data-i18n="profile_prefix">Profil :</span> {{ current_user.profile_type | capitalize }}</p>
+        </div>
+
+        <h3 style="margin-bottom:1rem;" data-i18n="modules_title">Modules de Simulation</h3>
+        <div class="module-grid">
+            <a href="{{ url_for('conduction') }}" class="card glass module-card feature-card cond">
+                <div class="mod-icon">🔥</div>
+                <h4 data-i18n="nav_conduction">Conduction</h4>
+                <p data-i18n="dash_cond_desc">Flux à travers solides</p>
+            </a>
+            <a href="{{ url_for('convection') }}" class="card glass module-card feature-card conv">
+                <div class="mod-icon">🌬️</div>
+                <h4 data-i18n="nav_convection">Convection</h4>
+                <p data-i18n="dash_conv_desc">Échanges fluides/surfaces</p>
+            </a>
+            <a href="{{ url_for('radiation') }}" class="card glass module-card feature-card rad">
+                <div class="mod-icon">☀️</div>
+                <h4 data-i18n="nav_radiation">Rayonnement</h4>
+                <p data-i18n="dash_rad_desc">Émission thermique</p>
+            </a>
+        </div>
+
+        <h3 style="margin-bottom:1rem;" data-i18n="history_title">Historique des Calculs</h3>
+        <div class="card glass">
+            {% if histories %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="date_col">Date</th>
+                        <th data-i18n="module_col">Module</th>
+                        <th data-i18n="result_col">Résultat Clé</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in histories %}
+                    <tr>
+                        <td style="color:var(--text-muted);">{{ h.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="text-transform:capitalize;">{{ h.module_type }}</td>
+                        <td style="font-family:monospace;">
+                            {% set res = h.get_results() %}
+                            {% if h.module_type == 'conduction' or h.module_type == 'convection' %}
+                                Φ = {{ res.flux }} W
+                            {% else %}
+                                P = {{ res.puissance }} W
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:var(--text-muted); text-align:center; padding:2rem 0;" data-i18n="no_history">Aucun historique. Commencez une simulation !</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
