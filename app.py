@@ -352,10 +352,10 @@ if __name__ == '__main__':
     with app.app_context():
         db.create_all()
         admins = [
-            {'email': 'malak@thermoflow.com', 'first_name': 'Malak', 'last_name': '', 'profile_type': 'etudiant'},
-            {'email': 'khadija@thermoflow.com', 'first_name': 'Khadija', 'last_name': '', 'profile_type': 'etudiant'},
-            {'email': 'hiba@thermoflow.com', 'first_name': 'Hiba', 'last_name': '', 'profile_type': 'etudiant'},
-            {'email': 'prof.bakher@thermoflow.com', 'first_name': 'Prof', 'last_name': 'Bakher', 'profile_type': 'professeur'},
+            {'email': 'malakraouf613@gmail.com', 'first_name': 'Malak', 'last_name': 'Raouf', 'profile_type': 'etudiant'},
+            {'email': 'elabassielidrissihiba@gmail.com', 'first_name': 'Hiba', 'last_name': 'Elabassie Elidrissi', 'profile_type': 'etudiant'},
+            {'email': 'elaidikhadija16@gmail.com', 'first_name': 'Khadija', 'last_name': 'El Aidi', 'profile_type': 'etudiant'},
+            {'email': 'z.bakher@uhp.ac.ma', 'first_name': 'Prof', 'last_name': 'Bakher', 'profile_type': 'professeur'},
         ]
         for admin_data in admins:
             if not User.query.filter_by(email=admin_data['email']).first():
